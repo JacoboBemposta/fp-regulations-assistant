@@ -1,69 +1,69 @@
-# Architecture
+# Arquitectura
 
-What each file of the repository is for, and how the parts connect; the docstrings and the tests of each module say more.
+Para qué sirve cada archivo del repositorio y cómo se conectan las partes; los docstrings y los tests de cada módulo dan más detalles.
 
-## What the assistant starts from
+## De qué parte el asistente
 
-Before the assistant can read a message or cite an article, two inputs must be ready: the table of articles and the clean inbox. Preparing them is an *ETL* job (*extract, transform, load*: take data from where it is published, reshape it, and save it where the rest of the code reads it), done by the code in `regassist/corpus/` and `regassist/inbox.py`.
+Antes de que el asistente pueda leer un mensaje o citar un artículo, deben estar listas dos entradas: la tabla de artículos y la bandeja de entrada limpia. Prepararlas es un trabajo de *ETL* (*extract, transform, load*, «extraer, transformar, cargar»: tomar los datos de donde se publican, darles otra forma y guardarlos donde los lee el resto del código), que hace el código de `regassist/corpus/` y `regassist/inbox.py`.
 
-- **The table of articles** is extracted from the BOE's API, transformed into one row per wording of each article, and loaded into `data/articles.parquet` by one command, `python -m regassist.corpus.build`, run once after cloning and again to bring the table up to date. It is saved because building it needs the network, and because which wording is in force depends on the day it is built.
-- **The inbox** is read from `inbox/inbox.jsonl` and cleaned by `load_inbox()` each time it is called: it is a small local file, so nothing is saved.
+- **La tabla de artículos** se extrae de la API del BOE, se transforma en una fila por cada redacción de cada artículo y se carga en `data/articles.parquet` con un solo comando, `python -m regassist.corpus.build`, que se ejecuta una vez tras clonar y de nuevo para actualizar la tabla. Se guarda porque construirla requiere la red y porque qué redacción está vigente depende del día en que se construye.
+- **La bandeja de entrada** la lee de `inbox/inbox.jsonl` y la limpia `load_inbox()` cada vez que se la llama: es un archivo local pequeño, así que no se guarda nada.
 
-Everything else starts from their results, `load_articles()` and `load_inbox()`. [`00_cleaning_the_inbox.ipynb`](../00_cleaning_the_inbox.ipynb) shows the messages and explains their cleaning. [`building_the_table.ipynb`](building_the_table.ipynb), in this folder, is optional reading: it runs the command's functions one step at a time and explains each, and using the table doesn't require it.
+Todo lo demás parte de sus resultados, `load_articles()` y `load_inbox()`. [`00_cleaning_the_inbox.ipynb`](../00_cleaning_the_inbox.ipynb) muestra los mensajes y explica su limpieza. [`building_the_table.ipynb`](building_the_table.ipynb), en esta carpeta, es lectura opcional: ejecuta las funciones del comando paso a paso y explica cada una, y no hace falta para usar la tabla.
 
-## The folders
+## Las carpetas
 
 ```text
-regassist/           the project's Python package; the name is short for "regulations assistant"
-    corpus/          the table of articles: download the norms, split them into articles, decide what is in force
-    inbox.py         the inbox, loaded and cleaned
-tests/               tests of regassist/, which run without the network
-*.ipynb              the notebooks, numbered in reading order; 00_ shows the inbox and its cleaning
-norms.toml           the norms of the corpus
-inbox/               the messages, as exported from a mailbox
-triage/              the categories of messages, and the category of each labelled message
-docs/                this page, and how the table of articles is built (optional reading)
-data/                created by the code, not in the repository: the downloaded norms and the table of articles
+regassist/           el paquete de Python del proyecto; el nombre abrevia "regulations assistant"
+    corpus/          la tabla de artículos: descargar las normas, dividirlas en artículos, decidir qué está vigente
+    inbox.py         la bandeja de entrada, cargada y limpia
+tests/               tests de regassist/, que se ejecutan sin red
+*.ipynb              los notebooks, numerados en orden de lectura; 00_ muestra la bandeja de entrada y su limpieza
+norms.toml           las normas del corpus
+inbox/               los mensajes, tal como se exportaron de un buzón
+triage/              las categorías de mensajes, y la categoría de cada mensaje etiquetado
+docs/                esta página, y cómo se construye la tabla de artículos (lectura opcional)
+data/                la crea el código, no está en el repositorio: las normas descargadas y la tabla de artículos
 ```
 
-Notebooks explain and measure. Code that more than one notebook needs, or that runs without a notebook, such as a command, goes in `regassist/`, with its tests in `tests/`.
+Los notebooks explican y miden. El código que necesita más de un notebook, o que se ejecuta sin notebook, como un comando, va en `regassist/`, con sus tests en `tests/`.
 
-## What each file is for
+## Para qué sirve cada archivo
 
-| Path | What it is |
+| Ruta | Qué es |
 | --- | --- |
-| [`norms.toml`](../norms.toml) | The norms of the corpus: for each one, its BOE identifier, its short name, where it is downloaded from, and the version of the repository in which it joins the corpus |
-| [`regassist/corpus/boe.py`](../regassist/corpus/boe.py) | The BOE consolidated-legislation API: a norm's metadata, its XML saved under `data/raw/`, and the XML split into one record per version of each rule block, with the BOE's notes kept apart from the text |
-| [`regassist/corpus/articles.py`](../regassist/corpus/articles.py) | The table of articles: one row per version, which version applies on a given date and whether it is in force, and `validate`, with the guarantees the rest of the code relies on |
-| [`regassist/corpus/build.py`](../regassist/corpus/build.py) | The command that builds `data/articles.parquet` from the norms of `norms.toml`: `python -m regassist.corpus.build` |
-| [`docs/building_the_table.ipynb`](building_the_table.ipynb) | Optional reading: how the command builds the table of articles, one step at a time, what in the API's data is not what it seems, and the decisions |
-| [`inbox/`](../inbox/README.md) | The synthetic inbox, `inbox.jsonl`, and the description of its fields |
-| [`regassist/inbox.py`](../regassist/inbox.py) | `load_inbox`: the inbox as a table, each field with its type, the text a model reads, the cleaning steps that changed it, and the message that each duplicate repeats |
-| [`triage/`](../triage/README.md) | The eight categories of messages, with the rules for borderline cases, and the category of each labelled message |
-| [`00_cleaning_the_inbox.ipynb`](../00_cleaning_the_inbox.ipynb) | The inbox's problems, the decision on each, the kinds of messages that arrive, and the categories |
-| [`tests/test_corpus.py`](../tests/test_corpus.py) | Tests of the table's code, on samples saved in `tests/fixtures/`, without the network |
-| [`tests/test_inbox.py`](../tests/test_inbox.py) | Tests of the inbox's loading and cleaning, on messages written in the tests |
-| [`requirements.txt`](../requirements.txt), [`pyproject.toml`](../pyproject.toml) | The libraries the code imports, with minimum versions |
-| `data/` | Not in the repository: the code creates it, with the downloaded norms and the table of articles |
+| [`norms.toml`](../norms.toml) | Las normas del corpus: para cada una, su identificador del BOE, su nombre corto, de dónde se descarga y la versión del repositorio en la que se incorpora al corpus |
+| [`regassist/corpus/boe.py`](../regassist/corpus/boe.py) | La API de legislación consolidada del BOE: los metadatos de una norma, su XML guardado en `data/raw/`, y el XML dividido en un registro por versión de cada bloque de tipo precepto, con las notas del BOE separadas del texto |
+| [`regassist/corpus/articles.py`](../regassist/corpus/articles.py) | La tabla de artículos: una fila por versión, qué versión se aplica en una fecha dada y si está vigente, y `validate`, con las garantías en las que se apoya el resto del código |
+| [`regassist/corpus/build.py`](../regassist/corpus/build.py) | El comando que construye `data/articles.parquet` a partir de las normas de `norms.toml`: `python -m regassist.corpus.build` |
+| [`docs/building_the_table.ipynb`](building_the_table.ipynb) | Lectura opcional: cómo construye el comando la tabla de artículos, paso a paso, qué hay en los datos de la API que no es lo que parece, y las decisiones |
+| [`inbox/`](../inbox/README.md) | La bandeja de entrada sintética, `inbox.jsonl`, y la descripción de sus campos |
+| [`regassist/inbox.py`](../regassist/inbox.py) | `load_inbox`: la bandeja de entrada como tabla, cada campo con su tipo, el texto que lee un modelo, los pasos de limpieza que lo cambiaron y el mensaje que repite cada duplicado |
+| [`triage/`](../triage/README.md) | Las ocho categorías de mensajes, con las reglas para los casos dudosos, y la categoría de cada mensaje etiquetado |
+| [`00_cleaning_the_inbox.ipynb`](../00_cleaning_the_inbox.ipynb) | Los problemas de la bandeja de entrada, la decisión sobre cada uno, los tipos de mensajes que llegan y las categorías |
+| [`tests/test_corpus.py`](../tests/test_corpus.py) | Tests del código de la tabla, con muestras guardadas en `tests/fixtures/`, sin red |
+| [`tests/test_inbox.py`](../tests/test_inbox.py) | Tests de la carga y la limpieza de la bandeja de entrada, con mensajes escritos en los propios tests |
+| [`requirements.txt`](../requirements.txt), [`pyproject.toml`](../pyproject.toml) | Las bibliotecas que importa el código, con sus versiones mínimas |
+| `data/` | No está en el repositorio: la crea el código, con las normas descargadas y la tabla de artículos |
 
-## How the parts fit together
+## Cómo encajan las partes
 
 ```text
 norms.toml
     │  regassist/corpus/build.py
-    │  (boe.py reads the API, articles.py turns versions into rows)
+    │  (boe.py lee la API, articles.py convierte las versiones en filas)
     ▼
 data/articles.parquet
 ```
 
-The inbox has a path of its own:
+La bandeja de entrada tiene su propio recorrido:
 
 ```text
 inbox/inbox.jsonl
     │  regassist/inbox.py: load_inbox
     ▼
-the clean inbox: a table, rebuilt on each call
+la bandeja de entrada limpia: una tabla, reconstruida en cada llamada
     │  with_category_labels
     ▼
-the labelled messages with their categories, from triage/
+los mensajes etiquetados con sus categorías, de triage/
 ```

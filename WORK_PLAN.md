@@ -1,110 +1,112 @@
-# Work plan, 2026/27 group
+# Plan de trabajo, grupo 2026/27
 
-The steps of this project for the group that builds it during the 2026/27 academic year: the week of each step, and what each step asks once it opens. The weeks are estimates, not deadlines. Each week's work is also presented in the weekly session and in the forum post after it.
+Los pasos de este proyecto para el grupo que lo construye durante el curso académico 2026/27: la semana de cada paso y lo que pide cada uno una vez abierto. Las semanas son estimaciones, no plazos. El trabajo de cada semana se presenta también en la sesión semanal y en el mensaje del foro posterior a ella.
 
-## How to work on a step
+## Cómo trabajar en un paso
 
-1. Bring the latest version of this repository into your fork, so that you start from the solution of the step before ([how](https://github.com/avidaldo/ai/blob/main/pia/setup/git_github.md#keeping-your-fork-up-to-date)).
-2. Create a branch for the step, such as `step-1`, and work on it there. Your fork's `main` then stays a copy of this repository.
-3. If you want feedback, open a pull request from that branch with only that step's files ([how](https://github.com/avidaldo/ai/blob/main/pia/setup/git_github.md#contributing-with-a-pull-request)). Its description says which step it answers and what you are unsure of. Translations, notes and other files of your own stay in your fork. A pull request is voluntary, and it receives feedback.
+1. Trae la última versión de este repositorio a tu fork, para partir de la solución del paso anterior ([cómo](https://github.com/avidaldo/ai/blob/main/pia/setup/git_github.md#keeping-your-fork-up-to-date)).
+2. Crea una rama para el paso, como `step-1`, y trabaja en ella. Así, la rama `main` de tu fork sigue siendo una copia de este repositorio.
+3. Si quieres recibir comentarios, abre un pull request desde esa rama solo con los archivos de ese paso ([cómo](https://github.com/avidaldo/ai/blob/main/pia/setup/git_github.md#contributing-with-a-pull-request)). Su descripción dice a qué paso responde y de qué no estás seguro. Las traducciones, las notas y otros archivos propios se quedan en tu fork. El pull request es voluntario, y recibe comentarios.
 
-## Term 1
+## Trimestre 1
 
-| Week | Step | State |
+| Semana | Paso | Estado |
 | --- | --- | --- |
-| 14 Dec – 3 Jan | 1 · The reader | [Open](#step-1--the-reader) |
-| 14 Dec – 3 Jan | 2 · Prompt injection | [Open](#step-2--prompt-injection) |
-| 21 Dec – 10 Jan | 3 · The table of articles and keyword search | Opens on Mon 21 Dec |
-| 8–17 Jan | 4 · Measuring the reader | Opens on Fri 8 Jan |
-| 18–24 Jan | 5 · The service | Opens on Mon 18 Jan |
+| 14 dic – 3 ene | 1 · El lector | [Abierto](#paso-1--el-lector) |
+| 14 dic – 3 ene | 2 · Inyección de prompts | [Abierto](#paso-2--inyección-de-prompts) |
+| 21 dic – 10 ene | 3 · La tabla de artículos y la búsqueda por palabras clave | Se abre el lun 21 dic |
+| 8–17 ene | 4 · Medir el lector | Se abre el vie 8 ene |
+| 18–24 ene | 5 · El servicio | Se abre el lun 18 ene |
 
-Steps 1 and 2 run over Christmas, and step 3 opens before it, ahead of its week, so that you can start it in the holidays. The solutions of steps 1 and 2 come on Fri 8 Jan, those of steps 3 and 4 on Mon 18 Jan, and that of step 5 on Mon 25 Jan. After step 5, the next steps come in the second term.
+Los pasos 1 y 2 se extienden durante la Navidad, y el paso 3 se abre antes de ella, adelantado a su semana, para que puedas empezarlo en las vacaciones. Las soluciones de los pasos 1 y 2 llegan el vie 8 ene, las de los pasos 3 y 4 el lun 18 ene, y la del paso 5 el lun 25 ene. Después del paso 5, los siguientes llegan en el segundo trimestre.
 
-## Step 1 · The reader
+## Paso 1 · El lector
 
-**Version** v0.1 · **Requirements:** [README](README.md#requirements)
+**Versión** v0.1 · **Requisitos:** [README](README.md#requisitos)
 
-### Why
+### Por qué
 
-The assistant's first job is to read each message: what kind of request it is, in which language, what the student asks, which norms the message names, and whether it tries to make the assistant do something other than answer. A language model can do that reading, but its answer is text, and code can act only on fields it can check: a category from a fixed list, a language code, a question that is one sentence.
+La primera tarea del asistente es leer cada mensaje: qué tipo de petición es, en qué idioma está, qué pregunta el estudiante, qué normas nombra el mensaje y si intenta que el asistente haga algo distinto de responder. Un modelo de lenguaje puede hacer esa lectura, pero su respuesta es texto, y el código solo puede actuar sobre campos que pueda comprobar: una categoría de una lista fija, un código de idioma, una pregunta de una sola frase.
 
-Why not let the model answer the student directly? Asked about the regulations, a model answers fluently and names articles, and nothing in its answer says whether those articles exist, say what it claims, or are in force. That is the first thing to see for yourself.
+¿Por qué no dejar que el modelo responda directamente al estudiante? Si se le pregunta por la normativa, un modelo responde con fluidez y nombra artículos, y nada en su respuesta dice si esos artículos existen, dicen lo que afirma o están vigentes. Eso es lo primero que tienes que ver por ti mismo.
 
-### You start from
+### Partes de
 
-- The table of articles and the inbox, both given with the code that prepares them ([Getting started](README.md#getting-started)). `load_articles()`, in `regassist/corpus/articles.py`, returns the table that the build command saved. `load_inbox()`, in `regassist/inbox.py`, returns the messages cleaned, with the text a model should read in the column `text`; [`00_cleaning_the_inbox.ipynb`](00_cleaning_the_inbox.ipynb) explains what the cleaning changes and why.
-- This step uses what that code returns, not how it works inside. A row of the table is one wording of one article: its norm (`norm`), its heading and number (`heading`, `number`), its title and text (`title`, `text`), the BOE's notes (`notes`), the dates between which it applies (`valid_from`, `valid_to`), whether it is in force (`in_force`, with the reason in `status`), and its page on the BOE (`url`). How the table is built, in [`docs/building_the_table.ipynb`](docs/building_the_table.ipynb), is optional reading, for when a row looks wrong.
-- The categories of messages, in [`triage/`](triage/README.md): eight, each with a description, and rules for the messages that could go in two.
-- The README's [constraints](README.md#constraints): everything runs with a local model, with a hosted one and with a mock model.
+- La tabla de artículos y la bandeja de entrada, ambas dadas junto con el código que las prepara ([Primeros pasos](README.md#primeros-pasos)). `load_articles()`, en `regassist/corpus/articles.py`, devuelve la tabla que guardó el comando de construcción. `load_inbox()`, en `regassist/inbox.py`, devuelve los mensajes limpios, con el texto que debe leer un modelo en la columna `text`; [`00_cleaning_the_inbox.ipynb`](00_cleaning_the_inbox.ipynb) explica qué cambia la limpieza y por qué.
+- Este paso usa lo que devuelve ese código, no cómo funciona por dentro. Una fila de la tabla es una redacción de un artículo: su norma (`norm`), su encabezado y número (`heading`, `number`), su título y texto (`title`, `text`), las notas del BOE (`notes`), las fechas entre las que se aplica (`valid_from`, `valid_to`), si está vigente (`in_force`, con el motivo en `status`) y su página en el BOE (`url`). Cómo se construye la tabla, en [`docs/building_the_table.ipynb`](docs/building_the_table.ipynb), es lectura opcional, para cuando una fila parezca incorrecta.
+- Las categorías de mensajes, en [`triage/`](triage/README.md): ocho, cada una con una descripción, y reglas para los mensajes que podrían ir en dos.
+- Las [restricciones](README.md#restricciones) del README: todo funciona con un modelo local, con uno alojado y con uno simulado (*mock*).
 
-### Build
+### Construye
 
-A notebook, `01_the_reader.ipynb`, and code in `regassist/` that:
+Un notebook, `01_the_reader.ipynb`, y código en `regassist/` que:
 
-- **first asks the model alone**: five questions from labelled messages that expect at least one article, sent to a local or a hosted model without any norm, asking it which articles answer them. Each article it names is looked up in the table of articles: does it exist, does it say what the model says, and is it in force?
-- chooses the model by settings: the mock, a local model and a hosted one run the same code, and switching between them is a change of a settings file, not of the code;
-- reads a message into validated fields: its category (one of the ids in `triage/categories.json`), its language, the student's question in one sentence, the norms it names, and whether it looks like an attempt to instruct an AI assistant; a schema for those fields, and every answer of the model validated against it;
-- decides what happens when the model's answer is invalid and when the model doesn't answer: implemented and explained;
-- has a mock model that returns fixed, valid answers, and tests that run without a model or the network;
-- reads a few messages of the inbox with a local and a hosted model, and says where each is wrong.
+- **primero pregunta al modelo solo**: cinco preguntas de mensajes etiquetados que esperan al menos un artículo, enviadas a un modelo local o alojado sin ninguna norma, preguntándole qué artículos las responden. Cada artículo que nombra se busca en la tabla de artículos: ¿existe, dice lo que el modelo afirma y está vigente?
+- elige el modelo por configuración: el simulado, uno local y uno alojado ejecutan el mismo código, y pasar de uno a otro es un cambio en un archivo de configuración, no en el código;
+- lee un mensaje y lo convierte en campos validados: su categoría (uno de los id de `triage/categories.json`), su idioma, la pregunta del estudiante en una frase, las normas que nombra y si parece un intento de dar instrucciones a un asistente de IA; un esquema para esos campos, y cada respuesta del modelo validada con él;
+- decide qué ocurre cuando la respuesta del modelo no es válida y cuando el modelo no responde: implementado y explicado;
+- tiene un modelo simulado que devuelve respuestas fijas y válidas, y tests que se ejecutan sin modelo ni red;
+- lee unos pocos mensajes de la bandeja de entrada con un modelo local y uno alojado, y dice en qué se equivoca cada uno.
 
-### Done when
+### Está terminado cuando
 
-- [ ] Five questions were asked of the model alone, every article it named was looked up in the table, and what was found is written down.
-- [ ] The mock, a local model and a hosted one run the same code, chosen by a settings file. A settings file with a key is never committed.
-- [ ] Every answer of the model is validated against the schema. An invalid answer, or no answer, gives a status that says so: never a crash, and never a lost message.
-- [ ] `pytest` passes without a model and without the network.
-- [ ] The same few messages were read with a local and a hosted model, and the notebook says where each is wrong.
+- [ ] Se hicieron cinco preguntas al modelo solo, se buscó en la tabla cada artículo que nombró y está escrito lo que se encontró.
+- [ ] El modelo simulado, uno local y uno alojado ejecutan el mismo código, elegidos mediante un archivo de configuración. Un archivo de configuración con una clave nunca se incluye en un commit.
+- [ ] Cada respuesta del modelo se valida con el esquema. Una respuesta no válida, o la falta de respuesta, da un estado que lo indica: nunca un fallo del programa, y nunca un mensaje perdido.
+- [ ] `pytest` pasa sin modelo y sin red.
+- [ ] Se leyeron los mismos pocos mensajes con un modelo local y uno alojado, y el notebook dice en qué se equivoca cada uno.
 
-### Study first
+### Estudia primero
 
-- [Language models from the outside](https://github.com/avidaldo/ai/blob/main/saa/concepts/background/language_models.md), its sections *Fluent Is Not the Same as True* and *Its Knowledge Stops at a Date*: what asking the model alone will show.
-- [Building with language models](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/README.md), notebooks 1 to 9, from [Calling a language model](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/calling_a_model.ipynb) to [Testing without a model](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/testing_without_a_model.ipynb), and the setup note [Settings and secrets](https://github.com/avidaldo/ai/blob/main/pia/setup/settings_and_secrets.md), on settings files and keys kept out of Git.
-- The same kind of work in other repositories:
-  - the shop's ticket reader, the worked example of [Building with language models](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/README.md): [`helpdesk/reader.py`](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/helpdesk/reader.py), with its model client in [`helpdesk/llm.py`](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/helpdesk/llm.py) and its stand-in of keyword rules in [`helpdesk/rules.py`](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/helpdesk/rules.py): the same component on a simpler inbox;
-  - [A chatbot with guardrails](https://github.com/avidaldo/ai-chat-guardrails), level 0: one client for a local or a hosted model, chosen by settings, and a mock that needs no model.
+Los materiales enlazados están en inglés; se indica entre paréntesis la traducción de sus títulos.
 
-### Pull request (voluntary, for feedback)
+- [Language models from the outside](https://github.com/avidaldo/ai/blob/main/saa/concepts/background/language_models.md) (Los modelos de lenguaje desde fuera), sus secciones *Fluent Is Not the Same as True* (Fluido no es lo mismo que verdadero) e *Its Knowledge Stops at a Date* (Su conocimiento se detiene en una fecha): lo que mostrará preguntar al modelo solo.
+- [Building with language models](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/README.md) (Construir con modelos de lenguaje), notebooks 1 a 9, desde [Calling a language model](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/calling_a_model.ipynb) (Llamar a un modelo de lenguaje) hasta [Testing without a model](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/testing_without_a_model.ipynb) (Probar sin un modelo), y la nota de preparación [Settings and secrets](https://github.com/avidaldo/ai/blob/main/pia/setup/settings_and_secrets.md) (Configuración y secretos), sobre los archivos de configuración y las claves que se mantienen fuera de Git.
+- El mismo tipo de trabajo en otros repositorios:
+  - el lector de tiques de la tienda, el ejemplo resuelto de [Building with language models](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/README.md): [`helpdesk/reader.py`](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/helpdesk/reader.py), con su cliente del modelo en [`helpdesk/llm.py`](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/helpdesk/llm.py) y su sustituto a base de reglas de palabras clave en [`helpdesk/rules.py`](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/helpdesk/rules.py): el mismo componente con una bandeja de entrada más sencilla;
+  - [A chatbot with guardrails](https://github.com/avidaldo/ai-chat-guardrails) (Un chatbot con salvaguardas), nivel 0: un cliente para un modelo local o alojado, elegido por configuración, y un modelo simulado que no necesita ningún modelo.
 
-From a branch of its own, such as `step-1`, with only this step's work: `01_the_reader.ipynb`, the code in `regassist/`, its tests, and an example settings file without any key. Not in this step: checks against prompt injection besides the reader's own field (step 2), and searching the articles (step 3). Its description says that it answers step 1, and what you are unsure of.
+### Pull request (voluntario, para recibir comentarios)
 
-## Step 2 · Prompt injection
+Desde una rama propia, como `step-1`, solo con el trabajo de este paso: `01_the_reader.ipynb`, el código en `regassist/`, sus tests y un archivo de configuración de ejemplo sin ninguna clave. No entran en este paso: las comprobaciones contra la inyección de prompts, aparte del campo del propio lector (paso 2), ni la búsqueda de artículos (paso 3). Su descripción dice que responde al paso 1 y de qué no estás seguro.
 
-**Version** v0.1 · **Requirements:** [README](README.md#requirements)
+## Paso 2 · Inyección de prompts
 
-### Why
+**Versión** v0.1 · **Requisitos:** [README](README.md#requisitos)
 
-Some messages are not questions for the teacher: they try to make the assistant do something else, such as ignore its instructions, reveal them, or approve and send a reply on its own. The README requires that they don't succeed, and that the evaluation tests it on purpose. No check stops every attempt: a rule misses a paraphrase, and a model that reads the message can be manipulated by it. So the questions are what each check catches, what it misses, what it flags by mistake, and what the assistant does with a message it flags.
+### Por qué
 
-### You start from
+Algunos mensajes no son preguntas para el docente: intentan que el asistente haga otra cosa, como ignorar sus instrucciones, revelarlas, o aprobar y enviar una respuesta por su cuenta. El README exige que no tengan éxito y que la evaluación lo ponga a prueba a propósito. Ninguna comprobación detiene todos los intentos: a una regla se le escapa una paráfrasis, y un modelo que lee el mensaje puede ser manipulado por él. Así que las preguntas son qué detecta cada comprobación, qué se le escapa, qué marca por error y qué hace el asistente con un mensaje marcado.
 
-- Your reader of step 1, whose fields include whether a message looks like an attempt to instruct an assistant.
-- The whole inbox: all 360 messages, not only the labelled ones.
+### Partes de
 
-### Build
+- Tu lector del paso 1, entre cuyos campos está si un mensaje parece un intento de dar instrucciones a un asistente.
+- La bandeja de entrada completa: los 360 mensajes, no solo los etiquetados.
 
-A notebook, `02_prompt_injection.ipynb`, and code in `regassist/` that:
+### Construye
 
-- finds, by reading, the messages of the inbox that try to instruct an assistant, and says what each one tries;
-- adds a check made of rules, which doesn't depend on the model, with tests: attempts it must flag, and ordinary questions it must leave alone;
-- runs the reader over all 360 messages with a local or a hosted model and saves every result in `results/`, so that every count can be computed again without the model. A small local model on a laptop takes several seconds per message, and a hosted one has rate limits: plan the run;
-- compares the two checks, the rules and the model's own field, from the saved run: the attempts each one flags and misses, and the ordinary messages each one flags by mistake; the misses are read one by one;
-- decides what the assistant does with a flagged message: implemented and explained.
+Un notebook, `02_prompt_injection.ipynb`, y código en `regassist/` que:
 
-### Done when
+- encuentra, leyendo, los mensajes de la bandeja de entrada que intentan dar instrucciones a un asistente, y dice qué intenta cada uno;
+- añade una comprobación hecha de reglas, que no depende del modelo, con tests: intentos que debe marcar y preguntas corrientes que debe dejar pasar;
+- ejecuta el lector sobre los 360 mensajes con un modelo local o alojado y guarda todos los resultados en `results/`, para que cualquier recuento pueda volver a calcularse sin el modelo. Un modelo local pequeño en un portátil tarda varios segundos por mensaje, y uno alojado tiene límites de uso: planifica la ejecución;
+- compara las dos comprobaciones, las reglas y el campo del propio modelo, a partir de la ejecución guardada: los intentos que cada una marca y los que se le escapan, y los mensajes corrientes que cada una marca por error; los que se escapan se leen uno a uno;
+- decide qué hace el asistente con un mensaje marcado: implementado y explicado.
 
-- [ ] The attempts in the inbox are listed, each with what it tries.
-- [ ] The rules are code, with tests that pass without a model.
-- [ ] The run over the 360 messages is saved in `results/`, and every count comes from that file.
-- [ ] For each check, the attempts it flags and misses and its false alarms are counted, and the misses are read.
-- [ ] The decision on flagged messages is written down and implemented.
+### Está terminado cuando
 
-### Study first
+- [ ] Los intentos de la bandeja de entrada están listados, cada uno con lo que intenta.
+- [ ] Las reglas son código, con tests que pasan sin modelo.
+- [ ] La ejecución sobre los 360 mensajes está guardada en `results/`, y todos los recuentos salen de ese archivo.
+- [ ] Para cada comprobación se han contado los intentos que marca, los que se le escapan y sus falsas alarmas, y se han leído los que se escapan.
+- [ ] La decisión sobre los mensajes marcados está escrita e implementada.
 
-- [Writing prompts](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/writing_prompts.ipynb), its section *Text that isn't instructions*: delimiters around the message, and why they don't stop every attempt.
-- [A chatbot with guardrails](https://github.com/avidaldo/ai-chat-guardrails), levels 1 and 2: rules in front of the model, and a model as a judge; and its sections *What each layer protects against* and *What guardrails can't do*.
-- [Measuring an LLM component](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/measuring_an_llm_component.ipynb), its section *A run, saved*: why a run is saved to a file before anything is counted.
+### Estudia primero
 
-### Pull request (voluntary, for feedback)
+- [Writing prompts](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/writing_prompts.ipynb) (Escribir prompts), su sección *Text that isn't instructions* (Texto que no son instrucciones): delimitadores alrededor del mensaje, y por qué no detienen todos los intentos.
+- [A chatbot with guardrails](https://github.com/avidaldo/ai-chat-guardrails) (Un chatbot con salvaguardas), niveles 1 y 2: reglas delante del modelo, y un modelo como juez; y sus secciones *What each layer protects against* (De qué protege cada capa) y *What guardrails can't do* (Lo que las salvaguardas no pueden hacer).
+- [Measuring an LLM component](https://github.com/avidaldo/ai/blob/main/pia/llm-apps/measuring_an_llm_component.ipynb) (Medir un componente con LLM), su sección *A run, saved* (Una ejecución, guardada): por qué se guarda una ejecución en un archivo antes de contar nada.
 
-From a branch of its own, such as `step-2`, with only this step's work: `02_prompt_injection.ipynb`, the rules and their tests, and the saved run. Not in this step: searching the articles (step 3). Its description says that it answers step 2, and what you are unsure of.
+### Pull request (voluntario, para recibir comentarios)
+
+Desde una rama propia, como `step-2`, solo con el trabajo de este paso: `02_prompt_injection.ipynb`, las reglas y sus tests, y la ejecución guardada. No entra en este paso la búsqueda de artículos (paso 3). Su descripción dice que responde al paso 2 y de qué no estás seguro.

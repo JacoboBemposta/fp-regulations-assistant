@@ -1,24 +1,24 @@
-# The inbox
+# La bandeja de entrada
 
-`inbox.jsonl` holds 360 synthetic messages that students of vocational training (FP) in Galicia might send to a teacher about the regulations, in Spanish and Galician, with a few in other languages. They were invented for this repository: no message comes from a real person, and the names and contact details in them are made up.
+`inbox.jsonl` contiene 360 mensajes sintéticos que el alumnado de formación profesional (FP) de Galicia podría enviar a un docente sobre la normativa, en español y gallego, con unos pocos en otros idiomas. Se inventaron para este repositorio: ningún mensaje procede de una persona real, y los nombres y datos de contacto que aparecen en ellos son ficticios.
 
-The file imitates an export from a real mailbox, problems included.
+El archivo imita una exportación de un buzón real, problemas incluidos.
 
-## Fields
+## Campos
 
-One JSON object per line:
+Un objeto JSON por línea:
 
-| Field | Content |
+| Campo | Contenido |
 | --- | --- |
-| `id` | the message identifier, `m0001` to `m0360` |
-| `received_at` | when it arrived |
-| `sender` | a pseudonymous identifier of the student, `s001` to `s140` |
-| `subject` | the subject line, possibly empty |
-| `body` | the text of the message |
-| `expected_articles` | for labelled messages: the articles that answer the message; otherwise `null` |
+| `id` | el identificador del mensaje, de `m0001` a `m0360` |
+| `received_at` | cuándo llegó |
+| `sender` | un identificador seudónimo del estudiante, de `s001` a `s140` |
+| `subject` | el asunto, que puede estar vacío |
+| `body` | el texto del mensaje |
+| `expected_articles` | en los mensajes etiquetados, los artículos que responden el mensaje; en los demás, `null` |
 
-## Expected output
+## Salida esperada
 
-120 messages are labelled with the articles that answer them: what the assistant should find for each. `expected_articles` covers only the two state norms of the first version of the corpus, Ley Orgánica 3/2022 and Real Decreto 659/2023: a question answered only by a Galician norm, or by no norm at all, has an empty list.
+120 mensajes están etiquetados con los artículos que los responden: lo que el asistente debería encontrar para cada uno. `expected_articles` cubre solo las dos normas estatales de la primera versión del corpus, la Ley Orgánica 3/2022 y el Real Decreto 659/2023: una pregunta que solo responde una norma gallega, o que no responde ninguna norma, tiene una lista vacía.
 
-An article is identified by the norm's BOE identifier and the identifier the BOE consolidated-legislation API gives the block: `BOE-A-2023-16889/a1-37` is article 125 of Real Decreto 659/2023. Block identifiers are not article numbers.
+Un artículo se identifica con el identificador del BOE de la norma y el identificador que la API de legislación consolidada del BOE da al bloque: `BOE-A-2023-16889/a1-37` es el artículo 125 del Real Decreto 659/2023. Los identificadores de bloque no son números de artículo.
